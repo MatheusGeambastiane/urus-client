@@ -462,7 +462,13 @@ export const ProfilePage = ({ accessToken, googleClientId }: ProfilePageProps) =
       );
 
       if (!response.ok) {
-        throw new Error("Falha ao salvar perfil.");
+        const errorData = await response.json().catch(() => null) as {
+          cpf?: string[];
+          detail?: string;
+        } | null;
+        throw new Error(
+          errorData?.cpf?.[0] ?? errorData?.detail ?? "Falha ao salvar perfil."
+        );
       }
 
       const data = (await response.json()) as UserProfile;
@@ -478,7 +484,7 @@ export const ProfilePage = ({ accessToken, googleClientId }: ProfilePageProps) =
       setToastMessage("Informacoes alteradas com sucesso.");
       window.setTimeout(() => setToastMessage(null), 3000);
     } catch (saveError) {
-      setSaveError("Nao foi possivel salvar as alteracoes.");
+      setSaveError(saveError instanceof Error ? saveError.message : "Nao foi possivel salvar as alteracoes.");
     } finally {
       setSaving(false);
     }

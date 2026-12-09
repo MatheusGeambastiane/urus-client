@@ -16,8 +16,13 @@ export const registerUser = async (payload: RegisterPayload) => {
   });
 
   if (!response.ok) {
-    const errorText = await response.text();
-    throw new Error(errorText || "Falha ao criar conta.");
+    const errorData = await response.json().catch(() => null) as {
+      email?: string[];
+      detail?: string;
+    } | null;
+    throw new Error(
+      errorData?.email?.[0] ?? errorData?.detail ?? "Falha ao criar conta."
+    );
   }
 
   return response.json();

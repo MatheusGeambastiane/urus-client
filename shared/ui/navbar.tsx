@@ -66,6 +66,7 @@ export const Navbar = () => {
             { href: "/", label: "Início" },
             { href: "/appointments", label: "Meus agendamentos" },
             { href: "/info", label: "Informações" },
+            { href: "/catalogo", label: "Catálogo" },
           ].map((item) => (
             <Link
               key={item.href}

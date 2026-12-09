@@ -7,6 +7,7 @@ const navItems = [
   { href: "/", label: "Inicio", icon: "home" },
   { href: "/appointments", label: "Meus agendamentos", icon: "calendar" },
   { href: "/info", label: "Informações", icon: "location" },
+  { href: "/catalogo", label: "Catálogo", icon: "catalog" },
 ] as const;
 
 export const NavBottom = () => {
@@ -15,7 +16,7 @@ export const NavBottom = () => {
   return (
     <nav aria-label="Navegação principal" className="fixed bottom-4 left-0 right-0 z-20 md:hidden">
       <div className="mx-auto flex w-full max-w-md items-center justify-center px-4">
-        <div className="flex w-full items-center justify-between rounded-[40px] bg-white px-8 py-3 shadow-soft">
+        <div className="flex w-full items-center justify-between rounded-[40px] bg-white px-3 py-3 shadow-soft sm:px-6">
           {navItems.map((item) => {
             const isActive = pathname === item.href;
             return (
@@ -68,7 +69,7 @@ export const NavBottom = () => {
                         strokeLinecap="round"
                       />
                     </svg>
-                  ) : (
+                  ) : item.icon === "location" ? (
                     <svg
                       width="18"
                       height="18"
@@ -90,6 +91,11 @@ export const NavBottom = () => {
                         stroke="currentColor"
                         strokeWidth="1.6"
                       />
+                    </svg>
+                  ) : (
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                      <rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" strokeWidth="1.6" />
+                      <path d="M7 16L10 12L12.5 14.5L15 10L18 16H7Z" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
                   )}
                 </span>

@@ -14,6 +14,10 @@ import { publicEnv } from "@/shared/config/public-env";
 
 const clean = (value: string | null, max = 255) => (value ?? "").slice(0, max);
 
+const isInstagramBridgeTeardownError = (message: string, source: string) =>
+  message.includes("Java object is gone")
+  && source.includes("iabjs://navigation_performance_logger_android");
+
 const referrerOrigin = () => {
   if (!document.referrer) return "";
   try {
@@ -71,6 +75,10 @@ export const AccessTracker = () => {
 
   useEffect(() => {
     const onError = (event: ErrorEvent) => {
+      if (isInstagramBridgeTeardownError(event.message, event.filename)) {
+        event.preventDefault();
+        return;
+      }
       reportPortalAccessError({
         kind: "javascript",
         message: event.message || "Erro JavaScript não identificado",
@@ -88,6 +96,11 @@ export const AccessTracker = () => {
         : typeof event.reason === "string"
           ? event.reason
           : "Promise rejeitada sem tratamento";
+      const stack = event.reason instanceof Error ? event.reason.stack ?? "" : "";
+      if (isInstagramBridgeTeardownError(message, stack)) {
+        event.preventDefault();
+        return;
+      }
       reportPortalAccessError({
         kind: "unhandled_promise",
         message,
@@ -112,11 +125,12 @@ export const AccessTracker = () => {
           const responseBody = await response.clone().text().catch(() => "");
           reportPortalAccessError({
             kind: "http",
-            message: `Falha HTTP em ${requestMethod} ${new URL(requestUrl, window.location.href).pathname}`,
+            message: `Falha HTTP ${response.status} em ${requestMethod} ${new URL(requestUrl, window.location.href).pathname}`,
             statusCode: response.status,
             log: {
               method: requestMethod,
               url: requestUrl,
+              status_code: response.status,
               status_text: response.statusText,
               response: responseBody.slice(0, 8_000),
             },

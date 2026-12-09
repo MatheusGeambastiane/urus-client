@@ -142,8 +142,8 @@ export const AuthScreen = ({
         setTab("login");
         setAuthMessage("Conta criada. Agora faca login.");
       }
-    } catch {
-      setAuthMessage("Nao foi possivel criar a conta.");
+    } catch (error) {
+      setAuthMessage(error instanceof Error ? error.message : "Nao foi possivel criar a conta.");
     } finally {
       setRegisterLoading(false);
     }
