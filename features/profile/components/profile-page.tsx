@@ -6,11 +6,13 @@ import { fetchWithAuth } from "@/shared/auth/auth-fetch";
 import { publicEnv } from "@/shared/config/public-env";
 import { Input } from "@/shared/ui/input";
 import type { UserProfile } from "../types/user-profile";
+import { GoogleAccountLink } from "./google-account-link";
 
 const cropSize = 220;
 
 type ProfilePageProps = {
   accessToken?: string | null;
+  googleClientId: string;
 };
 
 type CropOffset = { x: number; y: number };
@@ -148,7 +150,7 @@ const FieldEditButton = ({ editing, label, onEdit, onCancel }: FieldEditButtonPr
   </button>
 );
 
-export const ProfilePage = ({ accessToken }: ProfilePageProps) => {
+export const ProfilePage = ({ accessToken, googleClientId }: ProfilePageProps) => {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [formValues, setFormValues] = useState<FormValues>(emptyForm);
   const [birthDateInput, setBirthDateInput] = useState("");
@@ -483,7 +485,7 @@ export const ProfilePage = ({ accessToken }: ProfilePageProps) => {
   };
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col gap-8 px-4 pb-28 pt-8">
+    <main className="mx-auto flex min-h-screen w-full max-w-4xl flex-col gap-8 px-4 pb-28 pt-8 md:px-8 md:pb-16 md:pt-12">
       {toastMessage ? (
         <div className="fixed top-6 left-1/2 z-40 -translate-x-1/2 rounded-full bg-green-600 px-5 py-3 text-sm font-semibold text-white shadow-soft">
           {toastMessage}
@@ -565,7 +567,16 @@ export const ProfilePage = ({ accessToken }: ProfilePageProps) => {
             </p>
           </section>
 
-          <fieldset className="space-y-4">
+          {accessToken ? (
+            <GoogleAccountLink
+              accessToken={accessToken}
+              clientId={googleClientId}
+              linkedEmail={profile?.google_account_email ?? null}
+              onLinked={(email) => setProfile((current) => current ? { ...current, google_account_email: email } : current)}
+            />
+          ) : null}
+
+          <fieldset className="grid gap-4 md:grid-cols-2">
             <div className="block text-sm text-ink-600">
               <label htmlFor="profile-name">Nome <span className="font-semibold text-red-600" aria-hidden="true">*</span></label>
               <span className="relative mt-2 block">

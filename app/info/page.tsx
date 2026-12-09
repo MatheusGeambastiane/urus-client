@@ -4,7 +4,7 @@ const MAPS_EMBED =
 
 export default function InfoPage() {
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col gap-6 px-4 pb-28 pt-8">
+    <main className="mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-6 px-4 pb-28 pt-8 md:px-8 md:pb-16 md:pt-12">
       <header className="space-y-2">
         <p className="text-xs uppercase tracking-[0.3em] text-ink-400">
           Informações
@@ -17,12 +17,12 @@ export default function InfoPage() {
         </p>
       </header>
 
-      <section className="space-y-3">
-        <div className="overflow-hidden rounded-[28px] bg-white shadow-soft">
+      <section className="grid gap-3 md:grid-cols-2">
+        <div className="overflow-hidden rounded-[28px] bg-white shadow-soft md:col-span-2">
           <iframe
             title="Mapa da barbearia"
             src={MAPS_EMBED}
-            className="h-[360px] w-full border-0"
+            className="h-[360px] w-full border-0 md:h-[480px]"
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
           />

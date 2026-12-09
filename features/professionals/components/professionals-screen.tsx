@@ -64,7 +64,9 @@ export const ProfessionalsScreen = ({
     setConfirmError(null);
 
     if (status !== "authenticated") {
-      const pathWithContinue = `${window.location.pathname}?continue_scheduling=true`;
+      const currentUrl = new URL(window.location.href);
+      currentUrl.searchParams.set("continue_scheduling", "true");
+      const pathWithContinue = `${currentUrl.pathname}${currentUrl.search}`;
       const redirect = encodeURIComponent(pathWithContinue);
       router.push(`/auth?tab=login&redirect=${redirect}&continue_scheduling=true`);
       return;
@@ -74,6 +76,10 @@ export const ProfessionalsScreen = ({
     const dateTime = buildDateTime(draft?.date, draft?.time);
     if (!draft?.serviceId || !draft?.professionalId || !dateTime) {
       setConfirmError("Complete o agendamento antes de confirmar.");
+      return;
+    }
+    if (draft.serviceIds?.length && draft.serviceIds[0] !== draft.serviceId) {
+      setConfirmError("Selecione os serviços novamente.");
       return;
     }
 
@@ -94,6 +100,7 @@ export const ProfessionalsScreen = ({
       } else {
         await createAppointment({
           serviceId: draft.serviceId,
+          serviceIds: draft.serviceIds,
           professionalId: draft.professionalId,
           dateTime,
           accessToken: token,
@@ -121,6 +128,15 @@ export const ProfessionalsScreen = ({
     }
   };
 
+  const handleAddService = () => {
+    const draft = loadAppointmentDraft();
+    if (!draft?.serviceId) {
+      setConfirmError("Selecione um serviço antes de continuar.");
+      return;
+    }
+    router.push(`/services/${draft.serviceId}/schedule?add_service=1`);
+  };
+
   return (
     <div className="space-y-8">
       <header className="space-y-2">
@@ -138,7 +154,7 @@ export const ProfessionalsScreen = ({
       {appointmentDraft ? (
         <div className="rounded-3xl bg-white px-4 py-4 text-sm text-ink-600 shadow-soft">
           <p className="font-semibold text-ink-900">
-            {appointmentDraft.serviceName}
+            {appointmentDraft.services?.map((item) => item.name).join(" + ") ?? appointmentDraft.serviceName}
           </p>
           <p>
             {appointmentDraft.date} {appointmentDraft.time}
@@ -151,16 +167,22 @@ export const ProfessionalsScreen = ({
         </div>
       ) : null}
 
-      <ProfessionalSelector
-        professionals={professionals}
-        selectedId={selectedProfessional?.id}
-        onSelect={(professional) => {
-          setSelectedProfessional(professional);
-          trackPortalFlowEvent("professional_selected", {
-            professional_id: professional.id,
-          });
-        }}
-      />
+      {professionals.length ? (
+        <ProfessionalSelector
+          professionals={professionals}
+          selectedId={selectedProfessional?.id}
+          onSelect={(professional) => {
+            setSelectedProfessional(professional);
+            trackPortalFlowEvent("professional_selected", {
+              professional_id: professional.id,
+            });
+          }}
+        />
+      ) : (
+        <p className="rounded-3xl bg-white px-4 py-4 text-sm text-ink-600 shadow-soft">
+          Nenhum profissional disponível para estes serviços e horário. Escolha outro horário.
+        </p>
+      )}
 
       {confirmError ? (
         <div className="rounded-3xl bg-white px-4 py-3 text-sm text-red-600 shadow-soft">
@@ -169,17 +191,31 @@ export const ProfessionalsScreen = ({
       ) : null}
 
       {selectedProfessional ? (
-        <Button
-          className="h-12 w-full"
-          onClick={handleConfirm}
-          disabled={confirmLoading}
-        >
-          {confirmLoading
-            ? "Confirmando..."
-            : appointmentDraft?.appointmentId
-            ? "Atualizar agendamento"
-            : "Confirmar agendamento"}
-        </Button>
+        <div className="fixed bottom-24 left-0 right-0 z-10 border-t border-ink-100 bg-white/95 px-4 py-3 backdrop-blur md:static md:border-0 md:bg-transparent md:px-0 md:py-0">
+          <div className="mx-auto max-w-5xl space-y-3">
+            {!appointmentDraft?.appointmentId ? (
+              <button
+                type="button"
+                onClick={handleAddService}
+                disabled={confirmLoading}
+                className="flex h-12 w-full items-center justify-center rounded-full border border-ink-900 text-sm font-semibold text-ink-900 transition hover:bg-ink-50 disabled:opacity-50"
+              >
+                + Adicionar outro serviço
+              </button>
+            ) : null}
+            <Button
+              className="h-12 w-full"
+              onClick={handleConfirm}
+              disabled={confirmLoading}
+            >
+              {confirmLoading
+                ? "Concluindo..."
+                : appointmentDraft?.appointmentId
+                ? "Atualizar agendamento"
+                : "Concluir agendamento"}
+            </Button>
+          </div>
+        </div>
       ) : null}
 
       {toastMessage ? (

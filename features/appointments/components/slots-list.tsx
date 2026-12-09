@@ -10,7 +10,7 @@ type SlotsListProps = {
 
 export const SlotsList = ({ groups, selected, onSelect }: SlotsListProps) => {
   return (
-    <div className="space-y-6">
+    <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-1">
       {groups.map((group) => (
         <section key={group.label} className="space-y-3">
           <div className="flex items-center justify-between">

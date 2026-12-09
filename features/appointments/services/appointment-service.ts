@@ -7,6 +7,7 @@ import {
 
 type AppointmentPayload = {
   serviceId: number;
+  serviceIds?: number[];
   professionalId: number;
   dateTime: string;
   accessToken?: string | null;
@@ -14,6 +15,7 @@ type AppointmentPayload = {
 
 export const createAppointment = async ({
   serviceId,
+  serviceIds,
   professionalId,
   dateTime,
   accessToken,
@@ -28,6 +30,7 @@ export const createAppointment = async ({
       },
       body: JSON.stringify({
         service_id: serviceId,
+        ...(serviceIds && serviceIds.length > 1 ? { service_ids: serviceIds } : {}),
         date_time: dateTime,
         professional: professionalId,
         appointment_origin: "schedule_system",
@@ -51,7 +54,7 @@ export const createAppointment = async ({
       statusCode: response.status,
       log: {
         response: responseLog,
-        request: { service_id: serviceId, professional_id: professionalId, date_time: dateTime },
+        request: { service_id: serviceId, service_ids: serviceIds, professional_id: professionalId, date_time: dateTime },
       },
     });
     throw new Error(responseText || "Falha ao criar agendamento.");

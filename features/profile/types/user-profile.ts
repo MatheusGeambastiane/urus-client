@@ -6,4 +6,5 @@ export type UserProfile = {
   phone: string;
   date_of_birth: string;
   profile_pic: string | null;
+  google_account_email: string | null;
 };

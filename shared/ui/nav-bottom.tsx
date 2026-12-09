@@ -13,7 +13,7 @@ export const NavBottom = () => {
   const pathname = usePathname();
 
   return (
-    <nav className="fixed bottom-4 left-0 right-0 z-20">
+    <nav aria-label="Navegação principal" className="fixed bottom-4 left-0 right-0 z-20 md:hidden">
       <div className="mx-auto flex w-full max-w-md items-center justify-center px-4">
         <div className="flex w-full items-center justify-between rounded-[40px] bg-white px-8 py-3 shadow-soft">
           {navItems.map((item) => {
@@ -22,6 +22,7 @@ export const NavBottom = () => {
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={isActive ? "page" : undefined}
                 className={`flex flex-1 flex-col items-center gap-1 text-xs font-semibold transition ${
                   isActive ? "text-ink-900" : "text-ink-500"
                 }`}

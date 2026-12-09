@@ -14,7 +14,7 @@ export const DateCarousel = ({
   onSelect,
 }: DateCarouselProps) => {
   return (
-    <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-2 scrollbar-hide">
+    <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-2 scrollbar-hide md:mx-0 md:px-0">
       {options.map((option) => {
         const isActive = option.key === selected;
         return (

@@ -1,9 +1,18 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 const slides = [
+  {
+    src: "/banner_horario.png",
+    alt: "Urus Barbearia: agende seu horário para o final de ano",
+    eyebrow: "",
+    title: "",
+    position: "object-contain",
+    href: "/#servicos",
+  },
   {
     src: "/barba_urus_barbearia.png",
     alt: "Barba sendo cuidada na Urus Barbearia",
@@ -47,7 +56,7 @@ export const HeroCarousel = () => {
     <section
       aria-label="Destaques da Urus Barbearia"
       aria-roledescription="carrossel"
-      className="group relative h-[320px] overflow-hidden rounded-[28px] bg-ink-900 shadow-soft"
+      className="group relative h-[320px] min-w-0 overflow-hidden rounded-[28px] bg-ink-900 shadow-soft md:h-[380px] lg:h-[430px]"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       onFocusCapture={() => setIsPaused(true)}
@@ -78,18 +87,29 @@ export const HeroCarousel = () => {
               alt={slide.alt}
               fill
               priority={index === 0}
-              sizes="(max-width: 448px) calc(100vw - 32px), 416px"
-              className={`object-cover ${slide.position}`}
+              sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 1023px) calc(100vw - 64px), 800px"
+              className={slide.position === "object-contain" ? "object-contain" : `object-cover ${slide.position}`}
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-black/5" />
-            <div className="absolute bottom-6 left-5 right-20 space-y-1 text-white">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-white/75">
-                {slide.eyebrow}
-              </p>
-              <h2 className="font-display text-2xl font-semibold leading-tight">
-                {slide.title}
-              </h2>
-            </div>
+            {"href" in slide ? (
+              <Link
+                href={slide.href}
+                aria-label="Ver serviços e agendar um horário"
+                tabIndex={isActive ? 0 : -1}
+                className="absolute inset-0 z-[1] focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-white"
+              />
+            ) : (
+              <>
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-black/5" />
+                <div className="absolute bottom-6 left-5 right-20 space-y-1 text-white">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-white/75">
+                    {slide.eyebrow}
+                  </p>
+                  <h2 className="font-display text-2xl font-semibold leading-tight">
+                    {slide.title}
+                  </h2>
+                </div>
+              </>
+            )}
           </div>
         );
       })}

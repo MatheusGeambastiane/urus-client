@@ -36,7 +36,7 @@ export default async function Home() {
   );
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col gap-10 px-4 pb-28 pt-8">
+    <main className="mx-auto flex min-h-screen w-full max-w-7xl flex-col gap-10 px-4 pb-28 pt-8 md:px-8 md:pb-16 md:pt-12 lg:px-10">
       <header className="space-y-2">
         {/* <p className="text-xs uppercase tracking-[0.4em] text-ink-400">
           Servicos da barbearia
@@ -99,19 +99,20 @@ export default async function Home() {
         </aside>
       ) : null}
 
-      <HeroCarousel />
-
-      {nextAppointment ? (
-        <NextAppointmentCard
-          appointment={nextAppointment}
-          services={services}
-          accessToken={accessToken ?? null}
-        />
-      ) : null}
+      <div className={`grid gap-6 ${nextAppointment ? "lg:grid-cols-[minmax(0,1.8fr)_minmax(320px,1fr)]" : ""}`}>
+        <HeroCarousel />
+        {nextAppointment ? (
+          <NextAppointmentCard
+            appointment={nextAppointment}
+            services={services}
+            accessToken={accessToken ?? null}
+          />
+        ) : null}
+      </div>
 
       <CategoryCarousel categories={categories} />
 
-      <section className="space-y-6">
+      <section id="servicos" className="scroll-mt-28 space-y-6">
         <div className="space-y-2">
           <p className="text-xs uppercase tracking-[0.3em] text-ink-400">
             Selecao atual

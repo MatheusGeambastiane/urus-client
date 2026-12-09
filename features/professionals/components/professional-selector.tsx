@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import type { ProfessionalProfile } from "../types/professional-profile";
 
 type ProfessionalSelectorProps = {
@@ -14,7 +15,7 @@ export const ProfessionalSelector = ({
   onSelect,
 }: ProfessionalSelectorProps) => {
   return (
-    <div className="grid grid-cols-3 gap-4">
+    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
       {professionals.map((professional) => {
         const isActive = professional.id === selectedId;
         return (
@@ -30,9 +31,11 @@ export const ProfessionalSelector = ({
           >
             <div className="flex h-14 w-14 items-center justify-center rounded-full bg-ink-100 text-sm font-semibold text-ink-700">
               {professional.user_profile_pic ? (
-                <img
-                  src={professional.user_profile_pic}
+                <Image
+                  src={`/api/images/professionals/${professional.id}`}
                   alt={professional.user_name}
+                  width={56}
+                  height={56}
                   className="h-full w-full rounded-full object-cover"
                   loading="lazy"
                 />

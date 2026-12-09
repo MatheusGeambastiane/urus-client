@@ -50,7 +50,7 @@ export default async function AppointmentsPage({
   const previousPage = extractPageParam(response.previous);
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col gap-8 px-4 pb-28 pt-8">
+    <main className="mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-8 px-4 pb-28 pt-8 md:px-8 md:pb-16 md:pt-12">
       <header className="space-y-2">
         <p className="text-xs uppercase tracking-[0.3em] text-ink-400">
           Historico
@@ -63,7 +63,7 @@ export default async function AppointmentsPage({
         </p>
       </header>
 
-      <div className="flex items-center justify-between rounded-3xl bg-white px-4 py-3 text-sm text-ink-600 shadow-soft">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-white px-4 py-3 text-sm text-ink-600 shadow-soft">
         <span>Total: {response.count}</span>
         <div className="flex items-center gap-2">
           <span>Itens por pagina</span>

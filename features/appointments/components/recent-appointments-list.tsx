@@ -35,10 +35,10 @@ export const RecentAppointmentsList = ({
   }, [editing, services]);
 
   return (
-    <div className="space-y-4">
+    <div className="grid gap-4 md:grid-cols-2">
       {items.map((item) => {
         const { date, time } = formatAppointmentDate(item.date_time);
-        const serviceName = item.services[0]?.name ?? "Servico";
+        const serviceName = item.services.map((service) => service.name).join(" + ") || "Servico";
         return (
           <article
             key={item.id}

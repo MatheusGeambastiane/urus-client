@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getAuthSession } from "@/shared/auth/server";
 import { ProfilePage } from "@/features/profile/components/profile-page";
+import { env } from "@/shared/config/env";
 
 export default async function ProfileRoute() {
   const session = await getAuthSession();
@@ -11,6 +12,6 @@ export default async function ProfileRoute() {
   }
 
   return (
-    <ProfilePage accessToken={accessToken} />
+    <ProfilePage accessToken={accessToken} googleClientId={env.googleClientId} />
   );
 }

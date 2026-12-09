@@ -8,6 +8,7 @@ type ProfessionalsPageProps = {
     continue_scheduling?: string;
     date?: string;
     time?: string;
+    service_ids?: string | string[];
   }>;
 };
 
@@ -23,8 +24,17 @@ export default async function ProfessionalsPage({
     notFound();
   }
 
+  const selectedServiceIds = resolvedSearchParams?.service_ids;
+  const serviceIds = (
+    Array.isArray(selectedServiceIds) ? selectedServiceIds : [selectedServiceIds]
+  )
+    .filter((id): id is string => Boolean(id))
+    .map(Number)
+    .filter(Number.isInteger);
+
   const professionals = await getProfessionals({
     serviceId: parsedId,
+    serviceIds,
     date: resolvedSearchParams?.date,
     time: resolvedSearchParams?.time,
   });
@@ -32,7 +42,7 @@ export default async function ProfessionalsPage({
     resolvedSearchParams?.continue_scheduling === "true";
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col gap-8 px-4 pb-28 pt-8">
+    <main className="mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-8 px-4 pb-64 pt-8 md:px-8 md:pb-16 md:pt-12">
       <ProfessionalsScreen
         professionals={professionals}
         continueScheduling={continueScheduling}

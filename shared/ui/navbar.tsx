@@ -2,10 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import { LetterReveal } from "@/shared/ui/letter-reveal";
 
 export const Navbar = () => {
+  const pathname = usePathname();
   const { data: session } = useSession();
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -40,8 +42,8 @@ export const Navbar = () => {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-20 bg-transparent backdrop-blur">
-      <div className="relative mx-auto flex w-full max-w-md items-center justify-center px-4 pb-4 pt-6">
+    <header className="sticky top-0 z-20 border-b border-transparent bg-background/80 backdrop-blur-xl md:border-ink-200/70">
+      <div className="relative mx-auto flex w-full max-w-7xl items-center justify-center px-4 pb-4 pt-6 md:justify-between md:px-8 md:py-5 lg:px-10">
         <div className="flex items-center gap-3">
     
           <div className="flex flex-col items-center">
@@ -59,7 +61,25 @@ export const Navbar = () => {
             </span>
           </div>
         </div>
-        <div ref={menuRef} className="absolute right-4 top-1/2 -translate-y-1/2">
+        <nav aria-label="Navegação principal" className="hidden items-center gap-1 md:flex">
+          {[
+            { href: "/", label: "Início" },
+            { href: "/appointments", label: "Meus agendamentos" },
+            { href: "/info", label: "Informações" },
+          ].map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={pathname === item.href ? "page" : undefined}
+              className={`rounded-full px-4 py-2 text-sm font-semibold transition hover:bg-white ${
+                pathname === item.href ? "bg-white text-ink-900 shadow-soft" : "text-ink-600"
+              }`}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+        <div ref={menuRef} className="absolute right-4 top-1/2 -translate-y-1/2 md:static md:translate-y-0">
           <button
             type="button"
             onClick={() => setOpen((prev) => !prev)}

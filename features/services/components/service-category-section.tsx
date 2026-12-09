@@ -60,14 +60,14 @@ export const ServiceCategorySection = ({
         ) : null}
       </div>
 
-      <div className="space-y-3">
+      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         {filteredServices.map((service) => (
           <article
             key={service.id}
             className="flex items-center justify-between gap-4 rounded-3xl bg-white px-4 py-4 shadow-soft"
           >
-            <div className="space-y-2">
-              <div className="flex items-baseline gap-2">
+            <div className="min-w-0 space-y-2">
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                 <h4 className="text-base font-semibold text-ink-900">
                   {service.name}
                 </h4>
@@ -105,7 +105,7 @@ export const ServiceCategorySection = ({
             </div>
             <Link
               href={`/services/${service.id}/schedule`}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-ink-900 text-white transition hover:bg-ink-700"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-ink-900 text-white transition hover:bg-ink-700"
               aria-label="Selecionar"
             >
               <svg
