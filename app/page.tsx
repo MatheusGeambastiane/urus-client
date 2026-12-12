@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { HeroCarousel } from "@/features/home/components/hero-carousel";
 import { CategoryCarousel } from "@/features/services/components/category-carousel";
@@ -9,6 +10,23 @@ import { getAuthSession } from "@/shared/auth/server";
 import { getNextAppointment } from "@/features/appointments/services/next-appointment-service";
 import { NextAppointmentCard } from "@/features/appointments/components/next-appointment-card";
 import { getUserProfile } from "@/features/profile/services/profile-service";
+
+export const metadata: Metadata = {
+  title: "Urus Barbearia | Agende corte e barba na Graça, Salvador",
+  description:
+    "Agende seu horário na Urus Barbearia, na Graça, em Salvador. Confira cortes masculinos, barba e outros serviços e escolha o melhor horário online.",
+  alternates: { canonical: "/" },
+  openGraph: {
+    title: "Urus Barbearia | Agende corte e barba em Salvador",
+    description:
+      "Conheça os serviços da Urus Barbearia na Graça, em Salvador, e agende seu horário online.",
+    url: "/",
+    siteName: "Urus Barbearia",
+    locale: "pt_BR",
+    type: "website",
+    images: [{ url: "/urus_corte_banner.png", width: 1672, height: 941, alt: "Urus Barbearia em Salvador" }],
+  },
+};
 
 export default async function Home() {
   const sessionPromise = getAuthSession();
@@ -43,12 +61,12 @@ export default async function Home() {
         </p> */}
         <div className="space-y-1">
           <h1 className="font-display text-3xl font-semibold text-ink-900">
-            {userName ? `Ola, ${userName}` : "Agende seu horario com estilo"}
+            {userName ? `Olá, ${userName}` : "Urus Barbearia na Graça, Salvador"}
           </h1>
           <p className="text-sm text-ink-600">
             {userName
               ? "Seus servicos preferidos estão separados abaixo."
-              : "Entre para ver seu historico e favoritos."}
+              : "Cortes masculinos, barba e outros cuidados. Escolha seu serviço e agende um horário online."}
           </p>
         </div>
       </header>

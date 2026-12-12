@@ -1,3 +1,12 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Urus Barbearia na Graça, Salvador | Localização e contato",
+  description:
+    "Veja a localização da Urus Barbearia na Graça, em Salvador. Abra a rota no Google Maps ou entre em contato pelo WhatsApp.",
+  alternates: { canonical: "/info" },
+};
+
 const MAPS_LINK = "https://maps.app.goo.gl/U41Ly9gyGzBVq6DPA";
 const MAPS_EMBED =
   "https://www.google.com/maps?q=Rua%20Rio%20de%20S%C3%A3o%20Pedro,%202%20-%20Gra%C3%A7a&output=embed";

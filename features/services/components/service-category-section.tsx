@@ -43,7 +43,7 @@ export const ServiceCategorySection = ({
           </p>
         </div>
         <span className="rounded-full bg-ink-100 px-3 py-1 text-xs font-semibold text-ink-600">
-          {services.length} opcoes
+          {services.length} opções
         </span>
       </div>
 

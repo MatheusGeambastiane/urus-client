@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 type Category = "Degradê" | "Clássico" | "Brasileiro" | "Cor";
@@ -67,8 +68,8 @@ export default function CatalogoPage() {
     <main className="mx-auto min-h-screen w-full max-w-7xl px-4 pb-32 pt-8 md:px-8 md:pb-20 md:pt-12 lg:px-10">
       <header className="mb-8 max-w-2xl space-y-3">
         <p className="text-xs font-semibold uppercase tracking-[0.3em] text-ink-500">Inspiração para o próximo corte</p>
-        <h1 className="font-display text-3xl font-semibold text-ink-900 md:text-4xl">Catálogo de cortes e cores</h1>
-        <p className="text-sm leading-6 text-ink-600 md:text-base">Explore os estilos e toque em uma opção para ver a frente, a lateral e a parte de trás.</p>
+        <h1 className="font-display text-3xl font-semibold text-ink-900 md:text-4xl">Catálogo de cortes masculinos e cores em Salvador</h1>
+        <p className="text-sm leading-6 text-ink-600 md:text-base">Encontre inspiração para seu próximo corte na Urus Barbearia, na Graça. Explore degradês, cortes clássicos, estilos brasileiros e cores; toque em uma opção para ver outros ângulos.</p>
       </header>
 
       <div role="group" aria-label="Filtrar estilos e cores" className="mb-7 flex flex-wrap gap-2">
@@ -100,6 +101,10 @@ export default function CatalogoPage() {
         ))}
       </section>
       <p className="mt-8 text-sm leading-6 text-ink-600">As fotos são ilustrativas. Mostre a sua favorita ao barbeiro para ajustar o visual ao seu cabelo.</p>
+      <div className="mt-6 flex flex-wrap items-center gap-4 text-sm">
+        <Link href="/#servicos" className="inline-flex rounded-full bg-ink-900 px-5 py-3 font-semibold text-white transition hover:bg-ink-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-900 focus-visible:ring-offset-2">Ver serviços e agendar</Link>
+        <Link href="/info" className="font-semibold text-ink-700 underline underline-offset-4 hover:text-ink-900">Onde fica a Urus Barbearia</Link>
+      </div>
 
       {selectedCut ? (
         <div role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedCut(null); }}

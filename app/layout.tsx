@@ -20,8 +20,10 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: "Urus Barbearia",
-  description: "Agendamento de servicos da Urus barbearia | A melhor barbearia de Salvador",
+  metadataBase: new URL("https://agenda.urusbarbearia.com.br"),
+  title: "Urus Barbearia | Agendamento em Salvador",
+  description:
+    "Agende serviços da Urus Barbearia na Graça, em Salvador. Escolha seu corte, barba ou outro cuidado e encontre um horário online.",
 };
 
 export default function RootLayout({
@@ -30,7 +32,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="pt-BR">
       <body
         className={`${manrope.variable} ${poppins.variable} antialiased`}
       >
