@@ -22,3 +22,12 @@ export type RecentAppointmentsResponse = {
   previous: string | null;
   results: RecentAppointment[];
 };
+
+export type AppointmentDetail = Pick<
+  RecentAppointment,
+  "id" | "date_time" | "status" | "professional_name" | "services" | "price_paid"
+> & {
+  cut_type_name: string | null;
+  cut_details: string;
+  cut_photos: { id: number; image: string; created_at: string }[];
+};

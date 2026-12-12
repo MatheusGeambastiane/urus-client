@@ -6,12 +6,22 @@ import { useEffect, useState } from "react";
 
 const slides = [
   {
+    src: "/urus_corte_banner.png",
+    alt: "Veja a foto e o estilo do seu último corte em Meus Agendamentos",
+    eyebrow: "",
+    title: "",
+    position: "object-contain",
+    href: "/appointments",
+    linkLabel: "Ver meus agendamentos",
+  },
+  {
     src: "/banner_horario.png",
     alt: "Urus Barbearia: agende seu horário para o final de ano",
     eyebrow: "",
     title: "",
     position: "object-contain",
     href: "/#servicos",
+    linkLabel: "Ver serviços e agendar um horário",
   },
   {
     src: "/barba_urus_barbearia.png",
@@ -93,7 +103,7 @@ export const HeroCarousel = () => {
             {"href" in slide ? (
               <Link
                 href={slide.href}
-                aria-label="Ver serviços e agendar um horário"
+                aria-label={slide.linkLabel}
                 tabIndex={isActive ? 0 : -1}
                 className="absolute inset-0 z-[1] focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-white"
               />

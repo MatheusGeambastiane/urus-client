@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import type { RecentAppointment } from "../types/recent-appointments";
 import { formatAppointmentDate, formatCurrency } from "@/shared/lib/formatters";
 import { EditAppointmentModal } from "./edit-appointment-modal";
@@ -93,6 +94,12 @@ export const RecentAppointmentsList = ({
                 </span>
               </div>
             </div>
+            <Link
+              href={`/appointments/${item.id}`}
+              className="mt-4 inline-flex items-center gap-2 rounded-full border border-ink-200 px-4 py-2 text-xs font-semibold text-ink-900 transition hover:bg-ink-50"
+            >
+              Ver detalhes <span aria-hidden="true">→</span>
+            </Link>
           </article>
         );
       })}
