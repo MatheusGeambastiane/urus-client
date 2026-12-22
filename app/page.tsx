@@ -1,3 +1,4 @@
+import { ResumeSession } from "@/shared/auth/resume-session";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { HeroCarousel } from "@/features/home/components/hero-carousel";
@@ -55,6 +56,7 @@ export default async function Home() {
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-7xl flex-col gap-10 px-4 pb-28 pt-8 md:px-8 md:pb-16 md:pt-12 lg:px-10">
+      {session && !accessToken ? <ResumeSession optional /> : null}
       <header className="space-y-2">
         {/* <p className="text-xs uppercase tracking-[0.4em] text-ink-400">
           Servicos da barbearia

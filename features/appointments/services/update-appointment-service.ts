@@ -1,9 +1,11 @@
+import { BookingError } from "./booking-error";
 import { publicEnv } from "@/shared/config/public-env";
-import { fetchWithAuth } from "@/shared/auth/auth-fetch";
+import { fetchBookingWithAuth } from "@/shared/auth/auth-fetch";
 
 type UpdateAppointmentPayload = {
   appointmentId: number;
   accessToken?: string | null;
+  renew?: () => Promise<string | null>;
   status?: string;
   dateTime?: string;
   professionalId?: number;
@@ -13,6 +15,7 @@ type UpdateAppointmentPayload = {
 export const updateAppointment = async ({
   appointmentId,
   accessToken,
+  renew,
   status,
   dateTime,
   professionalId,
@@ -24,7 +27,7 @@ export const updateAppointment = async ({
   if (typeof professionalId === "number") body.professional = professionalId;
   if (typeof serviceId === "number") body.service_id = serviceId;
 
-  const { response } = await fetchWithAuth(
+  const { response } = await fetchBookingWithAuth(
     `${publicEnv.apiBaseUrl}/webapp/appointments/${appointmentId}/update/`,
     {
       method: "PATCH",
@@ -33,12 +36,11 @@ export const updateAppointment = async ({
       },
       body: JSON.stringify(body),
     },
-    { accessToken }
+    { accessToken, renew }
   );
 
   if (!response.ok) {
-    const errorText = await response.text();
-    throw new Error(errorText || "Falha ao atualizar agendamento.");
+    throw new BookingError(response.status, await response.json().catch(() => null));
   }
 
   return response.json();

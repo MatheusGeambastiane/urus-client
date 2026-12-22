@@ -1,3 +1,4 @@
+import { ResumeSession } from "@/shared/auth/resume-session";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -23,6 +24,7 @@ export default async function AppointmentDetailPage({ params }: AppointmentDetai
 
   const session = await getAuthSession();
   const accessToken = (session?.user as { accessToken?: string | null })?.accessToken;
+  if (session && !accessToken) return <ResumeSession />;
   if (!accessToken) {
     redirect(`/auth?tab=login&redirect=${encodeURIComponent(`/appointments/${id}`)}`);
   }

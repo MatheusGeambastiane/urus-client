@@ -1,4 +1,7 @@
 import { getServerSession } from "next-auth";
-import { authOptions } from "./options";
+import { createAuthOptions } from "./options";
 
-export const getAuthSession = () => getServerSession(authOptions);
+// Server Components cannot persist updated cookies. Only the session API may rotate them.
+const serverOptions = createAuthOptions(null);
+
+export const getAuthSession = () => getServerSession(serverOptions);

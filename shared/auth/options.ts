@@ -1,3 +1,5 @@
+import { exchangeRefreshToken } from "./refresh";
+import { tokenExpiresSoon } from "./token-expiry";
 import type { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
@@ -31,30 +33,10 @@ type BackendJwt = {
   error?: "RefreshAccessTokenError";
 };
 
-function tokenExpiresSoon(accessToken?: string | null): boolean {
-  if (!accessToken) return true;
-  try {
-    const payload = JSON.parse(
-      Buffer.from(accessToken.split(".")[1], "base64url").toString("utf8"),
-    ) as { exp?: number };
-    return !payload.exp || payload.exp * 1000 <= Date.now() + 30_000;
-  } catch {
-    return true;
-  }
-}
-
 async function refreshBackendToken(token: BackendJwt): Promise<BackendJwt> {
-  if (!token.refreshToken) return { ...token, error: "RefreshAccessTokenError" };
+  if (!token.refreshToken) return { ...token, accessToken: null, error: "RefreshAccessTokenError" };
   try {
-    const response = await fetch(`${env.apiBaseUrl}/webapp/auth/refresh`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ refresh: token.refreshToken }),
-      cache: "no-store",
-    });
-    if (!response.ok) throw new Error("Refresh recusado pelo backend");
-    const data = (await response.json()) as { access?: string; refresh?: string };
-    if (!data.access) throw new Error("Resposta de refresh inválida");
+    const data = await exchangeRefreshToken(env.apiBaseUrl, token.refreshToken);
     return {
       ...token,
       accessToken: data.access,
@@ -66,7 +48,7 @@ async function refreshBackendToken(token: BackendJwt): Promise<BackendJwt> {
   }
 }
 
-export const authOptions: NextAuthOptions = {
+export const createAuthOptions = (refreshMarginMs: number | null): NextAuthOptions => ({
   secret: process.env.NEXTAUTH_SECRET,
   providers: [
     GoogleProvider({
@@ -193,14 +175,22 @@ export const authOptions: NextAuthOptions = {
         return "/auth?error=GoogleSignin";
       }
     },
-    async jwt({ token, user }) {
+    async jwt({ token, user, trigger, session }) {
       if (user && "accessToken" in user) {
         token.accessToken = (user as { accessToken?: string | null }).accessToken ?? null;
         token.firstName = (user as { firstName?: string | null }).firstName ?? null;
         token.refreshToken = (user as { refreshToken?: string | null }).refreshToken ?? null;
         token.profilePic = (user as { profilePic?: string | null }).profilePic ?? null;
       }
-      if (!tokenExpiresSoon(token.accessToken as string | null | undefined)) return token;
+      // Read-only renders cannot persist rotated credentials. Resume in the browser.
+      if (refreshMarginMs === null) {
+        return tokenExpiresSoon(token.accessToken as string | null | undefined, 0)
+          ? { ...token, accessToken: null }
+          : token;
+      }
+      // Only the refresh intent comes from the browser. Credentials stay in the signed session.
+      const forceRefresh = trigger === "update" && session?.refreshAccess === true;
+      if (!forceRefresh && !tokenExpiresSoon(token.accessToken as string | null | undefined, refreshMarginMs)) return token;
       return refreshBackendToken(token as BackendJwt);
     },
     async session({ session, token }) {
@@ -237,4 +227,7 @@ export const authOptions: NextAuthOptions = {
       }
     },
   },
-};
+});
+
+// The session API can write the rotated credentials back to the browser.
+export const authOptions = createAuthOptions(30_000);

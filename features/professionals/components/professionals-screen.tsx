@@ -1,7 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { BookingError, uncertainBooking } from "@/features/appointments/services/booking-error";
+import { BookingLoginRequired } from "@/shared/auth/auth-fetch";
 import { useSession } from "next-auth/react";
 import type { ProfessionalProfile } from "../types/professional-profile";
 import { ProfessionalSelector } from "./professional-selector";
@@ -28,7 +31,7 @@ export const ProfessionalsScreen = ({
   continueScheduling = false,
 }: ProfessionalsScreenProps) => {
   const router = useRouter();
-  const { data: session, status } = useSession();
+  const { data: session, status, update } = useSession();
   const [selectedProfessional, setSelectedProfessional] =
     useState<ProfessionalProfile | null>(null);
   const [confirmLoading, setConfirmLoading] = useState(false);
@@ -60,17 +63,18 @@ export const ProfessionalsScreen = ({
     return `${date}T${time}:00-03:00`;
   };
 
+  const requestLogin = () => {
+    saveAppointmentDraft(appointmentDraft);
+    const currentUrl = new URL(window.location.href);
+    currentUrl.searchParams.set("continue_scheduling", "true");
+    const redirect = encodeURIComponent(currentUrl.pathname + currentUrl.search);
+    router.push(`/auth?tab=login&redirect=${redirect}&continue_scheduling=true`);
+  };
+
   const handleConfirm = async () => {
     setConfirmError(null);
-
-    if (status !== "authenticated") {
-      const currentUrl = new URL(window.location.href);
-      currentUrl.searchParams.set("continue_scheduling", "true");
-      const pathWithContinue = `${currentUrl.pathname}${currentUrl.search}`;
-      const redirect = encodeURIComponent(pathWithContinue);
-      router.push(`/auth?tab=login&redirect=${redirect}&continue_scheduling=true`);
-      return;
-    }
+    if (status === "loading") return;
+    if (status !== "authenticated") return requestLogin();
 
     const draft = appointmentDraft;
     const dateTime = buildDateTime(draft?.date, draft?.time);
@@ -84,6 +88,11 @@ export const ProfessionalsScreen = ({
     }
 
     const token = (session?.user as { accessToken?: string | null })?.accessToken;
+    const renew = async () => {
+      const next = await update({ refreshAccess: true });
+      if (!next?.user || next.user.email !== session.user?.email) return null;
+      return (next.user as { accessToken?: string | null }).accessToken ?? null;
+    };
     const isEditing = Boolean(draft?.appointmentId);
 
     setConfirmLoading(true);
@@ -95,6 +104,7 @@ export const ProfessionalsScreen = ({
           professionalId: draft.professionalId,
           dateTime,
           accessToken: token,
+          renew,
         });
         setToastMessage("Agendamento atualizado");
       } else {
@@ -104,6 +114,7 @@ export const ProfessionalsScreen = ({
           professionalId: draft.professionalId,
           dateTime,
           accessToken: token,
+          renew,
         });
         setToastMessage("Agendamento confirmado");
       }
@@ -112,17 +123,14 @@ export const ProfessionalsScreen = ({
         router.push("/");
       }, 1800);
     } catch (error) {
+      if (error instanceof BookingLoginRequired) return requestLogin();
       if (isEditing) {
         reportPortalAccessError({
           kind: "appointment_update",
           message: error instanceof Error ? error.message : "Falha ao atualizar agendamento",
         });
       }
-      setConfirmError(
-        isEditing
-          ? "Nao foi possivel atualizar o agendamento."
-          : "Nao foi possivel confirmar o agendamento."
-      );
+      setConfirmError(error instanceof BookingError ? error.message : uncertainBooking);
     } finally {
       setConfirmLoading(false);
     }
@@ -185,8 +193,12 @@ export const ProfessionalsScreen = ({
       )}
 
       {confirmError ? (
-        <div className="rounded-3xl bg-white px-4 py-3 text-sm text-red-600 shadow-soft">
+        <div role="alert" className="rounded-3xl bg-white px-4 py-3 text-sm text-red-600 shadow-soft">
           {confirmError}
+          <div className="mt-2 flex gap-4 underline">
+            <Link prefetch={false} href="/appointments">Meus agendamentos</Link>
+            <Link prefetch={false} href={`/services/${appointmentDraft.serviceId}/schedule`}>Alterar horário</Link>
+          </div>
         </div>
       ) : null}
 
@@ -206,7 +218,7 @@ export const ProfessionalsScreen = ({
             <Button
               className="h-12 w-full"
               onClick={handleConfirm}
-              disabled={confirmLoading}
+              disabled={confirmLoading || !!toastMessage || status === "loading"}
             >
               {confirmLoading
                 ? "Concluindo..."
