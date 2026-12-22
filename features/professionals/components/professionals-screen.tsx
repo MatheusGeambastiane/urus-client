@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import type { ProfessionalProfile } from "../types/professional-profile";
@@ -10,17 +10,20 @@ import {
   loadAppointmentDraft,
   saveAppointmentDraft,
 } from "@/features/appointments/utils/appointment-storage";
+import { resolveLinkDraft } from "@/features/appointments/utils/link-draft";
 import type { AppointmentDraft } from "@/features/appointments/types/appointment-draft";
 import { createAppointment } from "@/features/appointments/services/appointment-service";
 import { updateAppointment } from "@/features/appointments/services/update-appointment-service";
 import { reportPortalAccessError, trackPortalFlowEvent } from "@/shared/analytics/portal-access";
 
 type ProfessionalsScreenProps = {
+  linkDraft: AppointmentDraft;
   professionals: ProfessionalProfile[];
   continueScheduling?: boolean;
 };
 
 export const ProfessionalsScreen = ({
+  linkDraft,
   professionals,
   continueScheduling = false,
 }: ProfessionalsScreenProps) => {
@@ -32,28 +35,25 @@ export const ProfessionalsScreen = ({
   const [confirmError, setConfirmError] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  const appointmentDraft = useMemo(() => loadAppointmentDraft(), []);
+  const [appointmentDraft, setAppointmentDraft] = useState(linkDraft);
 
   useEffect(() => {
-    const draft = loadAppointmentDraft();
-    if (!draft?.professionalId) return;
-    const match = professionals.find(
-      (professional) => professional.id === draft.professionalId
-    );
-    if (match) {
-      setSelectedProfessional(match);
-    }
-  }, [professionals]);
+    const draft = resolveLinkDraft(linkDraft, loadAppointmentDraft());
+    const match = professionals.find((item) => item.id === draft.professionalId);
+    setAppointmentDraft(draft);
+    setSelectedProfessional(match ?? null);
+  }, [linkDraft, professionals]);
 
-  useEffect(() => {
-    const previous = loadAppointmentDraft() ?? ({} as AppointmentDraft);
-    const next: AppointmentDraft = {
-      ...previous,
-      professionalId: selectedProfessional?.id,
-      professionalName: selectedProfessional?.user_name,
+  const selectProfessional = (professional: ProfessionalProfile) => {
+    const draft = {
+      ...appointmentDraft,
+      professionalId: professional.id,
+      professionalName: professional.user_name,
     };
-    saveAppointmentDraft(next);
-  }, [selectedProfessional]);
+    setSelectedProfessional(professional);
+    setAppointmentDraft(draft);
+    saveAppointmentDraft(draft);
+  };
 
   const buildDateTime = (date?: string, time?: string) => {
     if (!date || !time) return null;
@@ -72,7 +72,7 @@ export const ProfessionalsScreen = ({
       return;
     }
 
-    const draft = loadAppointmentDraft();
+    const draft = appointmentDraft;
     const dateTime = buildDateTime(draft?.date, draft?.time);
     if (!draft?.serviceId || !draft?.professionalId || !dateTime) {
       setConfirmError("Complete o agendamento antes de confirmar.");
@@ -129,7 +129,7 @@ export const ProfessionalsScreen = ({
   };
 
   const handleAddService = () => {
-    const draft = loadAppointmentDraft();
+    const draft = appointmentDraft;
     if (!draft?.serviceId) {
       setConfirmError("Selecione um serviço antes de continuar.");
       return;
@@ -172,7 +172,7 @@ export const ProfessionalsScreen = ({
           professionals={professionals}
           selectedId={selectedProfessional?.id}
           onSelect={(professional) => {
-            setSelectedProfessional(professional);
+            selectProfessional(professional);
             trackPortalFlowEvent("professional_selected", {
               professional_id: professional.id,
             });
