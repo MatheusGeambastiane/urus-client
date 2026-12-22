@@ -165,7 +165,7 @@ export const ProfessionalsScreen = ({
             {appointmentDraft.services?.map((item) => item.name).join(" + ") ?? appointmentDraft.serviceName}
           </p>
           <p>
-            {appointmentDraft.date} {appointmentDraft.time}
+            {appointmentDraft.date?.split("-").reverse().join("/")} {appointmentDraft.time}
           </p>
           {continueScheduling ? (
             <p className="mt-1 text-ink-500">
