@@ -46,3 +46,21 @@ export const fetchWithAuth = async (
 
   return { response, accessToken: accessToken ?? null };
 };
+
+export class BookingLoginRequired extends Error {
+  constructor() {
+    super("Entre novamente para concluir seu agendamento.");
+  }
+}
+
+// A portal session can outlive the API credentials. Never submit anonymously.
+export const fetchBookingWithAuth = async (
+  url: string,
+  init: RequestInit,
+  options: FetchWithAuthOptions
+) => {
+  if (!options.accessToken) throw new BookingLoginRequired();
+  const result = await fetchWithAuth(url, init, options);
+  if (result.response.status === 401) throw new BookingLoginRequired();
+  return result;
+};

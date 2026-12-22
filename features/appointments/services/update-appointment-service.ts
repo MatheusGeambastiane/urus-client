@@ -1,5 +1,5 @@
 import { publicEnv } from "@/shared/config/public-env";
-import { fetchWithAuth } from "@/shared/auth/auth-fetch";
+import { fetchBookingWithAuth } from "@/shared/auth/auth-fetch";
 
 type UpdateAppointmentPayload = {
   appointmentId: number;
@@ -24,7 +24,7 @@ export const updateAppointment = async ({
   if (typeof professionalId === "number") body.professional = professionalId;
   if (typeof serviceId === "number") body.service_id = serviceId;
 
-  const { response } = await fetchWithAuth(
+  const { response } = await fetchBookingWithAuth(
     `${publicEnv.apiBaseUrl}/webapp/appointments/${appointmentId}/update/`,
     {
       method: "PATCH",

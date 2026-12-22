@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { BookingLoginRequired } from "@/shared/auth/auth-fetch";
 import { useSession } from "next-auth/react";
 import type { ProfessionalProfile } from "../types/professional-profile";
 import { ProfessionalSelector } from "./professional-selector";
@@ -60,17 +61,18 @@ export const ProfessionalsScreen = ({
     return `${date}T${time}:00-03:00`;
   };
 
+  const requestLogin = () => {
+    saveAppointmentDraft(appointmentDraft);
+    const currentUrl = new URL(window.location.href);
+    currentUrl.searchParams.set("continue_scheduling", "true");
+    const redirect = encodeURIComponent(currentUrl.pathname + currentUrl.search);
+    router.push(`/auth?tab=login&redirect=${redirect}&continue_scheduling=true`);
+  };
+
   const handleConfirm = async () => {
     setConfirmError(null);
-
-    if (status !== "authenticated") {
-      const currentUrl = new URL(window.location.href);
-      currentUrl.searchParams.set("continue_scheduling", "true");
-      const pathWithContinue = `${currentUrl.pathname}${currentUrl.search}`;
-      const redirect = encodeURIComponent(pathWithContinue);
-      router.push(`/auth?tab=login&redirect=${redirect}&continue_scheduling=true`);
-      return;
-    }
+    if (status === "loading") return;
+    if (status !== "authenticated") return requestLogin();
 
     const draft = appointmentDraft;
     const dateTime = buildDateTime(draft?.date, draft?.time);
@@ -112,6 +114,7 @@ export const ProfessionalsScreen = ({
         router.push("/");
       }, 1800);
     } catch (error) {
+      if (error instanceof BookingLoginRequired) return requestLogin();
       if (isEditing) {
         reportPortalAccessError({
           kind: "appointment_update",
@@ -206,7 +209,7 @@ export const ProfessionalsScreen = ({
             <Button
               className="h-12 w-full"
               onClick={handleConfirm}
-              disabled={confirmLoading}
+              disabled={confirmLoading || status === "loading"}
             >
               {confirmLoading
                 ? "Concluindo..."

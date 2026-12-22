@@ -1,5 +1,5 @@
 import { publicEnv } from "@/shared/config/public-env";
-import { fetchWithAuth } from "@/shared/auth/auth-fetch";
+import { fetchBookingWithAuth } from "@/shared/auth/auth-fetch";
 import {
   getPortalVisitId,
   reportPortalAccessError,
@@ -21,7 +21,7 @@ export const createAppointment = async ({
   accessToken,
 }: AppointmentPayload) => {
   const visitId = getPortalVisitId();
-  const { response } = await fetchWithAuth(
+  const { response } = await fetchBookingWithAuth(
     `${publicEnv.apiBaseUrl}/webapp/appointments/`,
     {
       method: "POST",
