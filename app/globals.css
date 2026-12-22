@@ -21,6 +21,7 @@
 }
 
 body {
+  min-height: 100dvh;
   background: radial-gradient(circle at top, #ffffff 0%, #f3f0ea 42%, #efe9df 100%);
   color: var(--foreground);
   font-family: var(--font-body), ui-sans-serif, system-ui;
