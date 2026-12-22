@@ -146,21 +146,18 @@ export const ProfessionalsScreen = ({
   };
 
   return (
-    <div className="space-y-8">
-      <header className="space-y-2">
-        <p className="text-xs uppercase tracking-[0.3em] text-ink-400">
-          Ultima etapa
+    <div className="space-y-2 min-[360px]:space-y-4 sm:space-y-5">
+      <header className="space-y-1">
+        <p className="text-xs uppercase tracking-[0.2em] text-ink-500">
+          Última etapa
         </p>
-        <h1 className="font-display text-2xl font-semibold text-ink-900">
+        <h1 className="font-display text-xl sm:text-2xl font-semibold text-ink-900">
           Escolha o profissional
         </h1>
-        <p className="text-sm text-ink-600">
-          Selecione quem vai realizar o seu atendimento.
-        </p>
       </header>
 
       {appointmentDraft ? (
-        <div className="rounded-3xl bg-white px-4 py-4 text-sm text-ink-600 shadow-soft">
+        <div className="rounded-2xl bg-white px-4 py-3 text-sm text-ink-600 shadow-soft">
           <p className="font-semibold text-ink-900">
             {appointmentDraft.services?.map((item) => item.name).join(" + ") ?? appointmentDraft.serviceName}
           </p>
@@ -169,7 +166,7 @@ export const ProfessionalsScreen = ({
           </p>
           {continueScheduling ? (
             <p className="mt-1 text-ink-500">
-              {appointmentDraft.professionalName ?? "Profissional nao definido"}
+              {appointmentDraft.professionalName ?? "Profissional não definido"}
             </p>
           ) : null}
         </div>
@@ -187,15 +184,15 @@ export const ProfessionalsScreen = ({
           }}
         />
       ) : (
-        <p className="rounded-3xl bg-white px-4 py-4 text-sm text-ink-600 shadow-soft">
+        <p className="rounded-2xl bg-white px-4 py-3 text-sm text-ink-600 shadow-soft">
           Nenhum profissional disponível para estes serviços e horário. Escolha outro horário.
         </p>
       )}
 
       {confirmError ? (
-        <div role="alert" className="rounded-3xl bg-white px-4 py-3 text-sm text-red-600 shadow-soft">
+        <div role="alert" className="rounded-2xl bg-white px-4 py-3 text-sm text-red-600 shadow-soft">
           {confirmError}
-          <div className="mt-2 flex gap-4 underline">
+          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2 underline">
             <Link prefetch={false} href="/appointments">Meus agendamentos</Link>
             <Link prefetch={false} href={`/services/${appointmentDraft.serviceId}/schedule`}>Alterar horário</Link>
           </div>
@@ -203,35 +200,35 @@ export const ProfessionalsScreen = ({
       ) : null}
 
       {selectedProfessional ? (
-        <div className="fixed bottom-24 left-0 right-0 z-10 border-t border-ink-100 bg-white/95 px-4 py-3 backdrop-blur md:static md:border-0 md:bg-transparent md:px-0 md:py-0">
-          <div className="mx-auto max-w-5xl space-y-3">
-            {!appointmentDraft?.appointmentId ? (
-              <button
-                type="button"
-                onClick={handleAddService}
-                disabled={confirmLoading}
-                className="flex h-12 w-full items-center justify-center rounded-full border border-ink-900 text-sm font-semibold text-ink-900 transition hover:bg-ink-50 disabled:opacity-50"
-              >
-                + Adicionar outro serviço
-              </button>
-            ) : null}
+        <div className="flex flex-col gap-1 sm:flex-row sm:justify-end sm:gap-3">
+          {!appointmentDraft?.appointmentId ? (
             <Button
-              className="h-12 w-full"
-              onClick={handleConfirm}
-              disabled={confirmLoading || !!toastMessage || status === "loading"}
+              type="button"
+              variant="ghost"
+              className="min-h-11 px-4"
+              onClick={handleAddService}
+              disabled={confirmLoading}
             >
-              {confirmLoading
-                ? "Concluindo..."
-                : appointmentDraft?.appointmentId
-                ? "Atualizar agendamento"
-                : "Concluir agendamento"}
+              <span aria-hidden="true" className="text-lg">+</span>
+              Adicionar outro serviço
             </Button>
-          </div>
+          ) : null}
+          <Button
+            className="min-h-11 px-6"
+            onClick={handleConfirm}
+            disabled={confirmLoading || !!toastMessage || status === "loading"}
+          >
+            {confirmLoading
+              ? "Concluindo..."
+              : appointmentDraft?.appointmentId
+              ? "Atualizar agendamento"
+              : "Concluir agendamento"}
+          </Button>
         </div>
       ) : null}
 
       {toastMessage ? (
-        <div className="fixed bottom-6 left-1/2 z-30 -translate-x-1/2 rounded-full bg-ink-900 px-5 py-3 text-sm font-semibold text-white shadow-soft">
+        <div className="fixed bottom-32 md:bottom-6 left-1/2 z-30 -translate-x-1/2 rounded-full bg-ink-900 px-5 py-3 text-sm font-semibold text-white shadow-soft">
           {toastMessage}
         </div>
       ) : null}

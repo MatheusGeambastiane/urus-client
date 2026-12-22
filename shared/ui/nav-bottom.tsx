@@ -15,8 +15,8 @@ export const NavBottom = () => {
 
   return (
     <nav aria-label="Navegação principal" className="fixed bottom-4 left-0 right-0 z-20 md:hidden">
-      <div className="mx-auto flex w-full max-w-md items-center justify-center px-4">
-        <div className="flex w-full items-center justify-between rounded-[40px] bg-white px-3 py-3 shadow-soft sm:px-6">
+      <div className="mx-auto flex w-full max-w-md items-center justify-center px-2 min-[360px]:px-4">
+        <div className="flex w-full items-center justify-between rounded-[40px] bg-white px-1 py-3 min-[360px]:px-3 shadow-soft sm:px-6">
           {navItems.map((item) => {
             const isActive = pathname === item.href;
             return (

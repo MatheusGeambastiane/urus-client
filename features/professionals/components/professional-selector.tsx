@@ -15,27 +15,28 @@ export const ProfessionalSelector = ({
   onSelect,
 }: ProfessionalSelectorProps) => {
   return (
-    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+    <div className="grid grid-cols-2 gap-2 sm:gap-3">
       {professionals.map((professional) => {
         const isActive = professional.id === selectedId;
         return (
           <button
             key={professional.id}
             type="button"
+            aria-pressed={isActive}
             onClick={() => onSelect(professional)}
-            className={`flex flex-col items-center gap-2 rounded-3xl px-3 py-4 text-center transition ${
+            className={`flex min-h-14 items-center gap-2 rounded-2xl p-2 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 sm:gap-3 sm:px-3 ${
               isActive
                 ? "bg-ink-900 text-white"
-                : "bg-white text-ink-700"
+                : "bg-white text-ink-700 hover:bg-sand-100"
             } shadow-soft`}
           >
-            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-ink-100 text-sm font-semibold text-ink-700">
+            <div aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-ink-100 text-xs font-semibold text-ink-700">
               {professional.user_profile_pic ? (
                 <Image
                   src={`/api/images/professionals/${professional.id}`}
-                  alt={professional.user_name}
-                  width={56}
-                  height={56}
+                  alt=""
+                  width={36}
+                  height={36}
                   className="h-full w-full rounded-full object-cover"
                   loading="lazy"
                 />
@@ -47,7 +48,7 @@ export const ProfessionalSelector = ({
                   .slice(0, 2)
               )}
             </div>
-            <span className="text-xs font-semibold">{professional.user_name}</span>
+            <span className="min-w-0 text-sm font-semibold leading-tight [overflow-wrap:anywhere]">{professional.user_name}</span>
           </button>
         );
       })}

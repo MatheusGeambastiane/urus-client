@@ -49,7 +49,7 @@ export default async function ProfessionalsPage({
     resolvedSearchParams?.continue_scheduling === "true";
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-8 px-4 pb-64 pt-8 md:px-8 md:pb-16 md:pt-12">
+    <main className="mx-auto w-full max-w-2xl px-4 pb-28 pt-2 min-[360px]:pb-32 min-[360px]:pt-4 sm:px-6 md:pb-8 md:pt-8">
       <ProfessionalsScreen
         key={JSON.stringify(linkDraft)}
         linkDraft={linkDraft}

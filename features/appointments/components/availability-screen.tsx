@@ -94,7 +94,7 @@ export const AvailabilityScreen = ({ service, services, openServicePicker = fals
         );
       } catch {
         if (!active) return;
-        setSlotsError("Nao foi possivel carregar os horarios.");
+        setSlotsError("Não foi possível carregar os horários.");
         setSlots([]);
         setSelectedTime(undefined);
       } finally {
@@ -132,17 +132,17 @@ export const AvailabilityScreen = ({ service, services, openServicePicker = fals
   }, [hasMounted, selectedDate, selectedTime, service.id, service.name, service.price, selectedIds, selectedServices]);
 
   return (
-    <div className="space-y-10 lg:grid lg:grid-cols-2 lg:items-start lg:gap-10 lg:space-y-0">
-      <section className="rounded-[28px] bg-white px-5 py-6 shadow-soft lg:col-span-2">
-        <p className="text-xs uppercase tracking-[0.3em] text-ink-400">
+    <div className="space-y-5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0">
+      <section className="rounded-2xl bg-white p-4 shadow-soft lg:col-span-2">
+        <p className="text-xs uppercase tracking-[0.2em] text-ink-500">
           Serviços selecionados
         </p>
-        {selectedServices.map((item) => <div key={item.id} className="mt-3 flex items-start justify-between gap-4">
+        {selectedServices.map((item) => <div key={item.id} className="mt-2 flex items-start justify-between gap-4">
           <div>
-            <h1 className="font-display text-2xl font-semibold text-ink-900">
+            <h1 className="font-display text-lg font-semibold text-ink-900">
               {item.name}
             </h1>
-            <div className="mt-2 flex items-center gap-2 text-sm text-ink-500">
+            <div className="flex items-center gap-2 text-sm text-ink-500">
               <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-ink-100">
                 <svg
                   width="12"
@@ -170,24 +170,19 @@ export const AvailabilityScreen = ({ service, services, openServicePicker = fals
               <span>{formatDuration(item.duration)}</span>
             </div>
           </div>
-          <span className="text-lg font-semibold text-ink-900">
-            <span className="flex items-center gap-2">{formatCurrency(item.price)}{item.id !== service.id && <button type="button" onClick={() => { setSelectedIds((ids) => ids.filter((id) => id !== item.id)); setSelectedTime(undefined); }} className="text-sm text-red-600" aria-label={`Remover ${item.name}`}>×</button>}</span>
+          <span className="shrink-0 text-base font-semibold text-ink-900">
+            <span className="flex items-center gap-2">{formatCurrency(item.price)}{item.id !== service.id && <button type="button" onClick={() => { setSelectedIds((ids) => ids.filter((id) => id !== item.id)); setSelectedTime(undefined); }} className="size-11 text-lg text-red-600" aria-label={`Remover ${item.name}`}>×</button>}</span>
           </span>
         </div>)}
-        <p className="mt-4 text-sm font-semibold text-ink-900">Total: {formatCurrency(totalPrice.toFixed(2))} · {totalMinutes} min</p>
-        <button type="button" onClick={() => setAddingService((value) => !value)} className="mt-4 rounded-full border border-ink-200 px-4 py-2 text-sm font-semibold text-ink-900">{addingService ? "Fechar serviços" : "+ Adicionar outro serviço"}</button>
-        {addingService && <div className="mt-3 max-h-56 space-y-2 overflow-y-auto" aria-label="Outros serviços">{services.filter((item) => !selectedIds.includes(item.id)).map((item) => <button key={item.id} type="button" onClick={() => { setSelectedIds((ids) => [...ids, item.id]); setSelectedTime(undefined); setAddingService(false); }} className="flex w-full justify-between rounded-xl bg-ink-50 px-3 py-2 text-left text-sm"><span>{item.name} · {formatDuration(item.duration)}</span><span>{formatCurrency(item.price)}</span></button>)}</div>}
+        <p className="mt-2 text-sm font-semibold text-ink-900">Total: {formatCurrency(totalPrice.toFixed(2))} · {totalMinutes} min</p>
+        <button type="button" onClick={() => setAddingService((value) => !value)} className="mt-2 min-h-11 rounded-full border border-ink-200 px-4 py-2 text-sm font-semibold text-ink-900">{addingService ? "Fechar serviços" : "+ Adicionar outro serviço"}</button>
+        {addingService && <div className="mt-3 max-h-56 space-y-2 overflow-y-auto" aria-label="Outros serviços">{services.filter((item) => !selectedIds.includes(item.id)).map((item) => <button key={item.id} type="button" onClick={() => { setSelectedIds((ids) => [...ids, item.id]); setSelectedTime(undefined); setAddingService(false); }} className="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl bg-ink-50 px-3 py-2 text-left text-sm"><span>{item.name} · {formatDuration(item.duration)}</span><span>{formatCurrency(item.price)}</span></button>)}</div>}
       </section>
 
-      <section className="min-w-0 space-y-4">
-        <div className="space-y-2">
-          <p className="text-xs uppercase tracking-[0.3em] text-ink-400">
-            Escolha o dia
-          </p>
-          <h2 className="font-display text-xl font-semibold text-ink-900">
-            Datas disponiveis
-          </h2>
-        </div>
+      <section className="min-w-0 space-y-2">
+        <h2 className="font-display text-lg font-semibold text-ink-900">
+          Datas disponíveis
+        </h2>
         <DateCarousel
           options={dateOptions}
           selected={selectedDate}
@@ -198,19 +193,14 @@ export const AvailabilityScreen = ({ service, services, openServicePicker = fals
         />
       </section>
 
-      <section className="min-w-0 space-y-4">
-        <div className="space-y-2">
-          <p className="text-xs uppercase tracking-[0.3em] text-ink-400">
-            Escolha o horario
-          </p>
-          <h2 className="font-display text-xl font-semibold text-ink-900">
-            Horarios disponiveis
-          </h2>
-        </div>
+      <section className="min-w-0 space-y-2">
+        <h2 className="font-display text-lg font-semibold text-ink-900">
+          Horários disponíveis
+        </h2>
 
         {slotsLoading ? (
           <div className="rounded-3xl bg-white px-4 py-6 text-sm text-ink-500 shadow-soft">
-            Carregando horarios...
+            Carregando horários...
           </div>
         ) : slotsError ? (
           <div className="rounded-3xl bg-white px-4 py-6 text-sm text-red-600 shadow-soft">
@@ -218,7 +208,7 @@ export const AvailabilityScreen = ({ service, services, openServicePicker = fals
           </div>
         ) : slots.length === 0 ? (
           <div className="rounded-3xl bg-white px-4 py-6 text-sm text-ink-500 shadow-soft">
-            Nenhum horario disponivel para este dia.
+            Nenhum horário disponível para este dia.
           </div>
         ) : (
           <SlotsList
@@ -237,11 +227,11 @@ export const AvailabilityScreen = ({ service, services, openServicePicker = fals
       </section>
 
       {hasMounted && selectedTime && !slotsLoading && slots.includes(selectedTime) ? (
-        <div className="fixed bottom-24 left-0 right-0 z-10 border-t border-ink-100 bg-white/95 px-4 py-4 backdrop-blur md:bottom-0">
-          <div className="mx-auto w-full max-w-6xl md:px-4">
+        <div className="sticky bottom-28 z-10 md:bottom-4 lg:col-span-2">
+          <div className="flex justify-end">
             <Link
               href={professionalsHref}
-              className="inline-flex h-12 w-full items-center justify-center rounded-full bg-ink-900 text-sm font-semibold text-white transition hover:bg-ink-700"
+              className="inline-flex min-h-11 w-full px-6 shadow-soft sm:w-auto items-center justify-center rounded-full bg-ink-900 text-sm font-semibold text-white transition hover:bg-ink-700"
             >
               Selecionar profissional
             </Link>
