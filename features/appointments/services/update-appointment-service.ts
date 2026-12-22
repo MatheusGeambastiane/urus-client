@@ -1,3 +1,4 @@
+import { BookingError } from "./booking-error";
 import { publicEnv } from "@/shared/config/public-env";
 import { fetchBookingWithAuth } from "@/shared/auth/auth-fetch";
 
@@ -39,8 +40,7 @@ export const updateAppointment = async ({
   );
 
   if (!response.ok) {
-    const errorText = await response.text();
-    throw new Error(errorText || "Falha ao atualizar agendamento.");
+    throw new BookingError(response.status, await response.json().catch(() => null));
   }
 
   return response.json();

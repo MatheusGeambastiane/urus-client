@@ -1,3 +1,4 @@
+import { BookingError } from "./booking-error";
 import { publicEnv } from "@/shared/config/public-env";
 import { fetchBookingWithAuth } from "@/shared/auth/auth-fetch";
 import {
@@ -43,23 +44,15 @@ export const createAppointment = async ({
   );
 
   if (!response.ok) {
-    const responseText = await response.clone().text().catch(() => "");
-    let responseLog: unknown = responseText;
-    try {
-      responseLog = responseText ? JSON.parse(responseText) : null;
-    } catch {
-      // Preserve non-JSON responses as text for diagnostics.
-    }
+    const body = await response.json().catch(() => null);
+    const error = new BookingError(response.status, body);
     reportPortalAccessError({
       kind: "appointment_api",
-      message: "Falha ao criar agendamento",
+      message: error.message,
       statusCode: response.status,
-      log: {
-        response: responseLog,
-        request: { service_id: serviceId, service_ids: serviceIds, professional_id: professionalId, date_time: dateTime },
-      },
+      log: { service_id: serviceId, service_ids: serviceIds, professional_id: professionalId },
     });
-    throw new Error(responseText || "Falha ao criar agendamento.");
+    throw error;
   }
 
   return response.json();

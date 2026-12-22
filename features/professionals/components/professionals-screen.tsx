@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { BookingError, uncertainBooking } from "@/features/appointments/services/booking-error";
 import { BookingLoginRequired } from "@/shared/auth/auth-fetch";
 import { useSession } from "next-auth/react";
 import type { ProfessionalProfile } from "../types/professional-profile";
@@ -128,11 +130,7 @@ export const ProfessionalsScreen = ({
           message: error instanceof Error ? error.message : "Falha ao atualizar agendamento",
         });
       }
-      setConfirmError(
-        isEditing
-          ? "Nao foi possivel atualizar o agendamento."
-          : "Nao foi possivel confirmar o agendamento."
-      );
+      setConfirmError(error instanceof BookingError ? error.message : uncertainBooking);
     } finally {
       setConfirmLoading(false);
     }
@@ -195,8 +193,12 @@ export const ProfessionalsScreen = ({
       )}
 
       {confirmError ? (
-        <div className="rounded-3xl bg-white px-4 py-3 text-sm text-red-600 shadow-soft">
+        <div role="alert" className="rounded-3xl bg-white px-4 py-3 text-sm text-red-600 shadow-soft">
           {confirmError}
+          <div className="mt-2 flex gap-4 underline">
+            <Link prefetch={false} href="/appointments">Meus agendamentos</Link>
+            <Link prefetch={false} href={`/services/${appointmentDraft.serviceId}/schedule`}>Alterar horário</Link>
+          </div>
         </div>
       ) : null}
 
@@ -216,7 +218,7 @@ export const ProfessionalsScreen = ({
             <Button
               className="h-12 w-full"
               onClick={handleConfirm}
-              disabled={confirmLoading || status === "loading"}
+              disabled={confirmLoading || !!toastMessage || status === "loading"}
             >
               {confirmLoading
                 ? "Concluindo..."
