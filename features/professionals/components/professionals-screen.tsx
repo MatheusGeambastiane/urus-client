@@ -29,7 +29,7 @@ export const ProfessionalsScreen = ({
   continueScheduling = false,
 }: ProfessionalsScreenProps) => {
   const router = useRouter();
-  const { data: session, status } = useSession();
+  const { data: session, status, update } = useSession();
   const [selectedProfessional, setSelectedProfessional] =
     useState<ProfessionalProfile | null>(null);
   const [confirmLoading, setConfirmLoading] = useState(false);
@@ -86,6 +86,11 @@ export const ProfessionalsScreen = ({
     }
 
     const token = (session?.user as { accessToken?: string | null })?.accessToken;
+    const renew = async () => {
+      const next = await update({ refreshAccess: true });
+      if (!next?.user || next.user.email !== session.user?.email) return null;
+      return (next.user as { accessToken?: string | null }).accessToken ?? null;
+    };
     const isEditing = Boolean(draft?.appointmentId);
 
     setConfirmLoading(true);
@@ -97,6 +102,7 @@ export const ProfessionalsScreen = ({
           professionalId: draft.professionalId,
           dateTime,
           accessToken: token,
+          renew,
         });
         setToastMessage("Agendamento atualizado");
       } else {
@@ -106,6 +112,7 @@ export const ProfessionalsScreen = ({
           professionalId: draft.professionalId,
           dateTime,
           accessToken: token,
+          renew,
         });
         setToastMessage("Agendamento confirmado");
       }

@@ -11,6 +11,7 @@ type AppointmentPayload = {
   professionalId: number;
   dateTime: string;
   accessToken?: string | null;
+  renew?: () => Promise<string | null>;
 };
 
 export const createAppointment = async ({
@@ -19,6 +20,7 @@ export const createAppointment = async ({
   professionalId,
   dateTime,
   accessToken,
+  renew,
 }: AppointmentPayload) => {
   const visitId = getPortalVisitId();
   const { response } = await fetchBookingWithAuth(
@@ -37,7 +39,7 @@ export const createAppointment = async ({
         ...(visitId ? { visit_id: visitId } : {}),
       }),
     },
-    { accessToken }
+    { accessToken, renew }
   );
 
   if (!response.ok) {

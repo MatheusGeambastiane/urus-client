@@ -4,6 +4,7 @@ import { fetchBookingWithAuth } from "@/shared/auth/auth-fetch";
 type UpdateAppointmentPayload = {
   appointmentId: number;
   accessToken?: string | null;
+  renew?: () => Promise<string | null>;
   status?: string;
   dateTime?: string;
   professionalId?: number;
@@ -13,6 +14,7 @@ type UpdateAppointmentPayload = {
 export const updateAppointment = async ({
   appointmentId,
   accessToken,
+  renew,
   status,
   dateTime,
   professionalId,
@@ -33,7 +35,7 @@ export const updateAppointment = async ({
       },
       body: JSON.stringify(body),
     },
-    { accessToken }
+    { accessToken, renew }
   );
 
   if (!response.ok) {
