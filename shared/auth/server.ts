@@ -1,4 +1,8 @@
 import { getServerSession } from "next-auth";
-import { authOptions } from "./options";
+import { createAuthOptions } from "./options";
 
-export const getAuthSession = () => getServerSession(authOptions);
+// Server Components cannot persist updated cookies. Avoid rotating credentials
+// early while the current access token still works for server-side reads.
+const serverOptions = createAuthOptions(0);
+
+export const getAuthSession = () => getServerSession(serverOptions);

@@ -1,3 +1,4 @@
+import { tokenExpiresSoon } from "./token-expiry";
 import type { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
@@ -31,18 +32,6 @@ type BackendJwt = {
   error?: "RefreshAccessTokenError";
 };
 
-function tokenExpiresSoon(accessToken?: string | null): boolean {
-  if (!accessToken) return true;
-  try {
-    const payload = JSON.parse(
-      Buffer.from(accessToken.split(".")[1], "base64url").toString("utf8"),
-    ) as { exp?: number };
-    return !payload.exp || payload.exp * 1000 <= Date.now() + 30_000;
-  } catch {
-    return true;
-  }
-}
-
 async function refreshBackendToken(token: BackendJwt): Promise<BackendJwt> {
   if (!token.refreshToken) return { ...token, error: "RefreshAccessTokenError" };
   try {
@@ -66,7 +55,7 @@ async function refreshBackendToken(token: BackendJwt): Promise<BackendJwt> {
   }
 }
 
-export const authOptions: NextAuthOptions = {
+export const createAuthOptions = (refreshMarginMs: number): NextAuthOptions => ({
   secret: process.env.NEXTAUTH_SECRET,
   providers: [
     GoogleProvider({
@@ -200,7 +189,7 @@ export const authOptions: NextAuthOptions = {
         token.refreshToken = (user as { refreshToken?: string | null }).refreshToken ?? null;
         token.profilePic = (user as { profilePic?: string | null }).profilePic ?? null;
       }
-      if (!tokenExpiresSoon(token.accessToken as string | null | undefined)) return token;
+      if (!tokenExpiresSoon(token.accessToken as string | null | undefined, refreshMarginMs)) return token;
       return refreshBackendToken(token as BackendJwt);
     },
     async session({ session, token }) {
@@ -237,4 +226,7 @@ export const authOptions: NextAuthOptions = {
       }
     },
   },
-};
+});
+
+// The session API can write the rotated credentials back to the browser.
+export const authOptions = createAuthOptions(30_000);
