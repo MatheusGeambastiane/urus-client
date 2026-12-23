@@ -6,13 +6,13 @@ import { useEffect, useState } from "react";
 
 const slides = [
   {
-    src: "/urus_corte_banner.png",
-    alt: "Veja a foto e o estilo do seu último corte em Meus Agendamentos",
+    src: "/urus_horarios_fim_de_ano.png",
+    alt: "Horários de fim de ano da Urus Barbearia em dezembro. Dias 22 e 23, horário normal. Dia 24, até as 18h. Dia 25, fechado. De 26 a 30, horário normal. Dia 31, até as 17h.",
     eyebrow: "",
     title: "",
     position: "object-contain",
-    href: "/appointments",
-    linkLabel: "Ver meus agendamentos",
+    href: "/#servicos",
+    linkLabel: "Ver serviços e agendar um horário",
   },
   {
     src: "/banner_horario.png",
