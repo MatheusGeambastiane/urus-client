@@ -13,6 +13,7 @@ export default defineConfig({
     command: "npm run dev -- --hostname 127.0.0.1 --port 3200",
     port: 3200,
     env: {
+      TZ: "UTC",
       API_BASE_URL: api,
       NEXT_PUBLIC_API_BASE_URL: api,
       NEXTAUTH_URL: baseURL,
