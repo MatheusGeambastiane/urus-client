@@ -1,3 +1,4 @@
+import { encode } from "next-auth/jwt";
 import { createServer } from "node:http";
 import { expect, test } from "@playwright/test";
 
@@ -10,6 +11,17 @@ test.beforeEach(async ({ page, baseURL }) => {
   api = createServer((req, res) => {
     const { pathname, searchParams } = new URL(req.url!, "http://localhost");
     res.setHeader("Content-Type", "application/json");
+    if (req.method === "GET" && pathname === "/webapp/appointments/recent/" &&
+        req.headers.authorization?.startsWith("Bearer ")) {
+      return res.end(JSON.stringify({
+        count: 1, next: null, previous: null,
+        results: [{
+          id: 1, date_time: "2026-12-31T21:15:00-03:00", status: "agendado",
+          professional_name: "Profissional de teste", price_paid: "80.00",
+          services: [{ id: 2, name: "Corte de cabelo", category_name: "Cabelo" }],
+        }],
+      }));
+    }
     if (req.method === "GET" && pathname === "/webapp/services/") {
       return res.end(JSON.stringify([
         { id: 2, name: "Corte de cabelo", price: "80.00", duration: "00:45:00" },
@@ -108,4 +120,40 @@ test("a seleção e as ações cabem na tela e permitem adicionar serviço", asy
   await page.getByRole("button", { name: time }).click();
   await expect(page.getByRole("link", { name: "Selecionar profissional" }))
     .toHaveAttribute("href", /service_ids=2&service_ids=3/);
+});
+
+test.describe("Histórico em Salvador", () => {
+  test.use({ timezoneId: "America/Bahia" });
+
+  test("preserva dia e hora na virada do ano durante a hidratação", async ({ page, baseURL }) => {
+    const payload = Buffer.from(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 3600 })).toString("base64url");
+    const session = await encode({
+      secret: "isolated-playwright-only",
+      token: { sub: "1", name: "Cliente de teste", accessToken: `test.${payload}.test` },
+    });
+    await page.context().addCookies([
+      { name: "next-auth.session-token", value: session, url: baseURL! },
+    ]);
+
+    const errors: string[] = [];
+    page.on("pageerror", error => errors.push(error.message));
+    page.on("console", message => {
+      if (message.type() === "error" && /hydrat|React error/i.test(message.text())) {
+        errors.push(message.text());
+      }
+    });
+
+    const response = await page.goto("/appointments");
+    const serverText = await page.evaluate(html =>
+      new DOMParser().parseFromString(html, "text/html").querySelector("article p")?.textContent,
+      await response!.text(),
+    );
+    // Opening the dialog proves React has attached the event handlers.
+    await page.getByRole("button", { name: "Editar atendimento" }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    const expected = "31 de dez. 21:15";
+    expect.soft(serverText).toBe(expected);
+    await expect(page.locator("article p").first()).toHaveText(expected);
+    expect(errors).toEqual([]);
+  });
 });

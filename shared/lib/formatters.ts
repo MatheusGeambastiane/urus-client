@@ -31,6 +31,8 @@ export const formatDuration = (duration: string) => {
   return parts.join(" ") || "0m";
 };
 
+const appointmentTimeZone = "America/Bahia";
+
 export const formatAppointmentDate = (dateTime: string) => {
   const parsed = new Date(dateTime);
 
@@ -40,10 +42,12 @@ export const formatAppointmentDate = (dateTime: string) => {
 
   return {
     date: parsed.toLocaleDateString("pt-BR", {
+      timeZone: appointmentTimeZone,
       day: "2-digit",
       month: "short",
     }),
     time: parsed.toLocaleTimeString("pt-BR", {
+      timeZone: appointmentTimeZone,
       hour: "2-digit",
       minute: "2-digit",
     }),
